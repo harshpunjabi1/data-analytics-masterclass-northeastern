@@ -126,15 +126,21 @@ WITH store_annual AS (
       OR LOWER(category_name) LIKE '%scotch%')
     AND EXTRACT(YEAR FROM date) = 2023
   GROUP BY store_number, store_name, city, year
-)
-SELECT
+),
+
+X AS
+(SELECT
   NTILE(4) OVER (ORDER BY annual_whiskey_spend) AS spend_quartile,
+  * FROM store_annual)
+
+SELECT
+spend_quartile,
   COUNT(*) AS store_count,
   ROUND(MIN(annual_whiskey_spend)) AS min_spend,
   ROUND(MAX(annual_whiskey_spend)) AS max_spend,
   ROUND(AVG(annual_whiskey_spend)) AS avg_spend,
   ROUND(APPROX_QUANTILES(annual_whiskey_spend, 2)[OFFSET(1)]) AS median_spend
-FROM store_annual
+FROM X
 GROUP BY spend_quartile
 ORDER BY spend_quartile;
 ```
